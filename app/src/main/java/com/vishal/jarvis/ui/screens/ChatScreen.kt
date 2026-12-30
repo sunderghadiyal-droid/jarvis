@@ -1,7 +1,12 @@
 package com.vishal.jarvis.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -26,6 +32,7 @@ import com.vishal.jarvis.ui.chat.ChatViewModel
 import com.vishal.jarvis.ui.chat.UiMessage
 import com.vishal.jarvis.ui.components.ChipLabel
 import com.vishal.jarvis.ui.components.CommandComposer
+import com.vishal.jarvis.ui.components.GhostButton
 import com.vishal.jarvis.ui.components.GlassPanel
 import com.vishal.jarvis.ui.components.PrimaryButton
 import com.vishal.jarvis.ui.components.timeLabel
@@ -36,7 +43,12 @@ import com.vishal.jarvis.ui.theme.Palette
 import kotlinx.coroutines.delay
 
 @Composable
-fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Boolean) {
+fun ChatScreen(
+    nav: NavHostController,
+    initialQuery: String?,
+    initialVoice: Boolean,
+    reduceMotion: Boolean
+) {
     val ctx = LocalContext.current
     val vm: ChatViewModel = viewModel()
     val state by vm.state.collectAsStateWithLifecycle()
@@ -46,6 +58,16 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
     var consumed by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
+    val micLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) vm.onMicTap() else vm.micDenied()
+    }
+    val askForVoice: () -> Unit = {
+        val granted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (granted) vm.onMicTap() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
     LaunchedEffect(Unit) {
         vm.refreshKey()
         while (true) {
@@ -53,10 +75,17 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
             delay(4000)
         }
     }
-    LaunchedEffect(initialQuery, state.hasKey, online) {
+    LaunchedEffect(initialQuery) {
         if (!consumed && !initialQuery.isNullOrBlank()) {
             consumed = true
             vm.send(initialQuery)
+        }
+    }
+    LaunchedEffect(initialVoice, state.hasKey) {
+        if (!consumed && initialVoice) {
+            consumed = true
+            val granted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            if (granted && state.hasKey && online) vm.onMicTap()
         }
     }
     LaunchedEffect(hint) {
@@ -71,13 +100,20 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
         }
     }
 
+    val orbState = if (!online) PallyOrbState.Offline else state.orb
+
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Chat", style = MaterialTheme.typography.titleLarge, color = Palette.TextPrimary)
                 Text(
-                    if (online) (if (state.hasKey) "PALLY taiyar hai" else "AI setup baaki hai") else "Offline",
+                    when {
+                        !state.sttAvailable -> "Likho — phone me speech service nahi mili"
+                        !online -> "Offline"
+                        !state.hasKey -> "AI setup baaki hai"
+                        else -> "Taiyaar — orb ya mic par tap karke bolo"
+                    },
                     color = if (online) Palette.TextSecondary else Palette.Warning,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -93,7 +129,7 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
                 Text("AI connection setup chahiye", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Gemini API key Settings me AI connection me daalo. Tab tak chat jawab nahi de payegi.",
+                    "Gemini API key Settings → AI connection me daalo (ek baar). Tab tak sirf likh kar bhej sakte ho.",
                     color = Palette.TextSecondary,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -102,8 +138,68 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
             }
         }
         if (!online) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             ChipLabel("Offline, jawab internet aane par aayega", color = Palette.Warning)
+        }
+
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                PallyOrb(
+                    state = orbState,
+                    amplitude = state.amplitude,
+                    reduceMotion = reduceMotion,
+                    modifier = Modifier.size(104.dp).clickable { askForVoice() },
+                    onErrorTimeout = { vm.onOrbErrorTimeout() }
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    when {
+                        !online -> "Internet nahi hai"
+                        state.orb == PallyOrbState.Listening -> "Sun raha hoon… bolo, khatam karne ke liye tap karo"
+                        state.orb == PallyOrbState.Transcribing -> "Samajh raha hoon…"
+                        state.loading -> "Soch raha hoon…"
+                        state.orb == PallyOrbState.Speaking -> "Bol raha hoon… rokne ke liye tap karo"
+                        state.orb == PallyOrbState.Error -> "Kuch galat hua — neeche wala message padho"
+                        !state.sttAvailable -> "Speech service nahi mili — likh kar bolo"
+                        else -> "Orb ya mic par tap karke bolo"
+                    },
+                    color = Palette.TextSecondary,
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center
+                )
+                if (state.partial.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "\"" + state.partial + "\"",
+                        color = Palette.Cyan,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                if (state.orb == PallyOrbState.Speaking) {
+                    Spacer(Modifier.height(4.dp))
+                    GhostButton("Awaaz band karo", onClick = { vm.cancelSpeaking() })
+                } else if (state.orb == PallyOrbState.Listening) {
+                    Spacer(Modifier.height(4.dp))
+                    GhostButton("Bhej do", onClick = { vm.onMicTap() })
+                }
+            }
+        }
+
+        val banner = state.banner
+        if (banner != null) {
+            Spacer(Modifier.height(6.dp))
+            GlassPanel(Modifier.fillMaxWidth(), padding = PaddingValues(12.dp)) {
+                Text(banner, color = Palette.Warning, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(2.dp))
+                TextButton(
+                    onClick = { vm.clearBanner() },
+                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                ) {
+                    Text("Theek hai", color = Palette.Cyan)
+                }
+            }
         }
 
         if (state.messages.isEmpty() && !state.loading) {
@@ -111,22 +207,12 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    PallyOrb(
-                        state = if (online) PallyOrbState.Idle else PallyOrbState.Offline,
-                        reduceMotion = reduceMotion,
-                        modifier = Modifier.size(110.dp)
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text("PALLY se kuch bhi poochho", style = MaterialTheme.typography.titleMedium, color = Palette.TextPrimary)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Voice (tap-to-talk) Phase 2 me aayega. Abhi likh kar bolo.",
-                        color = Palette.TextMuted,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                Text(
+                    "PALLY se kuch bhi poochho — bol kar ya likh kar.",
+                    color = Palette.TextMuted,
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center
+                )
             }
         } else {
             LazyColumn(
@@ -136,7 +222,7 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
                 contentPadding = PaddingValues(vertical = 10.dp)
             ) {
                 items(state.messages, key = { it.id }) { m ->
-                    MessageBubble(m, onRetry = { vm.retry() })
+                    MessageBubble(m, onRetry = { vm.retry() }, onSpeak = { vm.speakAgain(m.text) })
                 }
                 if (state.loading) {
                     item(key = "loading") {
@@ -168,7 +254,7 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
                     vm.send(text)
                 }
             },
-            onMic = { hint = "Voice (tap-to-talk) Phase 2 me aayega" },
+            onMic = { askForVoice() },
             onAttach = { hint = "Attachments Phase 3 me aayenge" },
             enabled = !state.loading
         )
@@ -177,7 +263,7 @@ fun ChatScreen(nav: NavHostController, initialQuery: String?, reduceMotion: Bool
 }
 
 @Composable
-private fun MessageBubble(m: UiMessage, onRetry: () -> Unit) {
+private fun MessageBubble(m: UiMessage, onRetry: () -> Unit, onSpeak: () -> Unit) {
     val isUser = m.role == "user"
     val shape = RoundedCornerShape(18.dp)
     val bg = when {
@@ -214,6 +300,13 @@ private fun MessageBubble(m: UiMessage, onRetry: () -> Unit) {
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                 ) {
                     Text("Phir try karo", color = Palette.Cyan)
+                }
+            } else if (!isUser) {
+                TextButton(
+                    onClick = onSpeak,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                ) {
+                    Text("Awaaz me suno", color = Palette.Cyan, style = MaterialTheme.typography.labelMedium)
                 }
             }
             Text(timeLabel(m.ts), color = Palette.TextMuted, style = MaterialTheme.typography.labelSmall)
