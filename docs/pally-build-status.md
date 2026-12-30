@@ -33,14 +33,16 @@ Request me `thinkingConfig: { thinkingLevel: "low" }` aur `maxOutputTokens: 512`
 - **`index.html`** — saaf Hinglish system prompt (mojibake hataya), nayi model fallback list, `thinkingConfig` low, thought parts skip, 404/429/5xx/empty par fallback, saaf error messages. JS syntax check pass.
 - **Version** 0.3-voice (versionCode 3).
 
-## APK
+## Build (30 Dec 2026, 19:27 IST)
 
-- Build: GitHub Actions `android-build.yml` (push par `gradle testDebugUnitTest assembleDebug`).
+- GitHub Actions run **#18** (commit `081bd60`): **PASS** — `gradle testDebugUnitTest assembleDebug` (unit tests + debug APK).
+- Release `latest-build`: `app-debug.apk`, **9,892,322 bytes**, sha256 `dec2dae40e70c8193dd6c0369a0b2df314f55f5432d4b5b86ebc11d8deb9ac72`.
 - Download: https://github.com/sunderghadiyal-droid/jarvis/releases/download/latest-build/app-debug.apk
+- **Note:** CI har baar naye runner par debug key se sign karta hai, isliye purani Pally app ke upar seedha install nahi hoga — **pehle purani Pally uninstall karo, phir naya APK install karo**. (Purani app me koi kaam ka data nahi tha.)
 
 ## Vishal ke liye 3 steps
 
-1. Naya APK download karo (upar wala link) aur install karo (purane Pally ke upar hi).
+1. Purani **Pally** app uninstall karo, phir naya APK download karke install karo (upar wala link).
 2. App kholo → Settings → **AI connection** → Gemini API key paste karo (aistudio.google.com/apikey se free) → **Connection test karo** → "Connected!" dikhna chahiye.
 3. Chat me orb ya mic par tap karo → pehli baar **Mic Allow** karo → bolo → Pally bol kar jawab degi. (Settings → Voice me "Awaaz test karo" bhi hai.)
 
