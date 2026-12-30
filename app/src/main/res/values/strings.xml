@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jarvis</string>
+    <string name="accessibility_description">Jarvis ko screen padhne aur aapke liye tap, type aur scroll karne deta hai. Ye service sirf aapke apne phone par, aapke bolne par kaam karti hai.</string>
+</resources>
