@@ -40,13 +40,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Unit tests and debug APK
+        run: gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jarvis-debug-apk
+          name: pally-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish to latest-build release
@@ -56,7 +56,7 @@ jobs:
         run: |
           gh release delete latest-build --yes --cleanup-tag || true
           gh release create latest-build app/build/outputs/apk/debug/app-debug.apk \
-            --title "Jarvis latest build" \
+            --title "Pally latest build" \
             --notes "Auto-built from commit ${{ github.sha }}." \
             --prerelease \
             --target "${{ github.sha }}"
