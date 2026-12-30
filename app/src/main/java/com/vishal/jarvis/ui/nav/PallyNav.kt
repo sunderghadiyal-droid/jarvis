@@ -57,7 +57,7 @@ import com.vishal.jarvis.ui.theme.PallyTheme
 object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
-    const val CHAT_PATTERN = "chat?q={q}"
+    const val CHAT_PATTERN = "chat?q={q}&voice={voice}"
     const val CHAT = "chat"
     const val ACTIVITY = "activity"
     const val MEMORY = "memory"
@@ -70,8 +70,12 @@ object Routes {
     const val SETTINGS_ABOUT = "settings/about"
     const val ORB_PREVIEW = "settings/orb-preview"
 
-    fun chat(q: String? = null): String =
-        if (q.isNullOrBlank()) CHAT else CHAT + "?q=" + Uri.encode(q)
+    fun chat(q: String? = null, voice: Boolean = false): String {
+        val params = ArrayList<String>()
+        if (!q.isNullOrBlank()) params.add("q=" + Uri.encode(q))
+        if (voice) params.add("voice=1")
+        return if (params.isEmpty()) CHAT else CHAT + "?" + params.joinToString("&")
+    }
 }
 
 private data class TopDest(
@@ -165,11 +169,17 @@ fun PallyApp() {
                                 type = NavType.StringType
                                 nullable = true
                                 defaultValue = null
+                            },
+                            navArgument("voice") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
                             }
                         )
                     ) { entry ->
                         val q = entry.arguments?.getString("q")
-                        ChatScreen(nav = nav, initialQuery = q, reduceMotion = reduceMotion)
+                        val v = entry.arguments?.getString("voice")
+                        ChatScreen(nav = nav, initialQuery = q, initialVoice = v == "1", reduceMotion = reduceMotion)
                     }
                     composable(Routes.ACTIVITY) {
                         ActivityScreen(nav = nav)
