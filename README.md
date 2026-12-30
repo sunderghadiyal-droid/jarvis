@@ -1,43 +1,62 @@
-# Jarvis — Vishal ka phone assistant
+# Pally — Vishal ka personal AI assistant (Android)
 
-Do hisse hain:
+PALLY: Android-first personal AI assistant. Kotlin + Jetpack Compose app with the "Obsidian Aurora Glass" interface, a custom canvas orb, local chat/memory/activity, Device Hub, and the old Jarvis voice/accessibility engine kept as an opt-in legacy engine.
 
-- `index.html` — web version (browser me: Web Speech + Gemini). Phone me Chrome me kholo.
-- `app/` — **Android app** (asli Jarvis): bolkar phone chalata hai — app kholna, screen padhna, tap/type/scroll, Gemini se jawab, Hindi TTS.
-
-Poora research, architecture, permissions, security aur timeline: `docs/jarvis-android-plan-30dec.md`
+Master plan (Phase 0 assessment, ADRs, phased plan 0–7, Milestone 1): `docs/pally-master-build-plan.md`
 
 ## APK download (phone par)
 
-Har push par GitHub Actions APK banata hai aur `latest-build` release me daal deta hai:
+Har push par GitHub Actions tests + APK banata hai aur `latest-build` release me daal deta hai:
 
 - Release page: https://github.com/sunderghadiyal-droid/jarvis/releases/tag/latest-build
 - Seedha APK: https://github.com/sunderghadiyal-droid/jarvis/releases/download/latest-build/app-debug.apk
 
-## Phone par setup (5 minute)
+## Phone par setup (Milestone 1 shell)
 
-1. Upar wala APK link phone me kholo → download → "Install anyway" (unknown source / Play Protect warning normal hai).
-2. App kholo → **1. Accessibility on karo** → Settings → Accessibility → Jarvis → ON.
-   - Toggle lock ho (Android 13+ "Restricted settings") to: App info → ⋮ → **Allow restricted settings**, phir ON.
-3. Gemini API key: aistudio.google.com/apikey se key lo → app me paste karo → **2. Key save karo**.
-4. **3. Jarvis sunna shuru karo** → mic + notification permission do.
-5. Bolo: **"Hello Jarvis, WhatsApp kholo"** (ya notification me "Suno" dabao).
+1. Upar wala APK link phone me kholo → download → "Install anyway".
+2. App kholo → onboarding padho → "Samajh gaya, shuru karo".
+3. Home pe gear icon → **AI connection** → Gemini API key (aistudio.google.com/apikey) paste karo → Save. Key Android Keystore se encrypted hoke phone par hi rehti hai.
+4. Chat kholo → message bhejo.
+5. Memory center me memory add/edit/delete karo; Device Hub me mic, notification, accessibility aur legacy engine ka live status dekho.
 
-## Abhi kya kar sakta hai
+## Abhi kya kaam karta hai (Milestone 1)
 
-- Tools: `open_app`, `read_screen`, `tap_text`, `type_text`, `global_action` (back/home/recents/notifications), `scroll`, `open_url`
-- Gemini: default model `gemini-3.5-flash-lite` (free tier: 15/min, 500/day). Google Search grounding optional — free me na chale to apne aap band ho jata hai.
-- Wake words: "Hello Jarvis", "Jarvis", "Pally", "जार्विस" (partial speech results me)
+- Navigation: Home, Chat, Activity, Memory, Hub + Settings (Voice, AI connection, Appearance, Privacy & security, About & diagnostics) + Onboarding + Orb preview (demo).
+- Orb: custom Compose Canvas, 8 states (Idle, Listening, Transcribing, Thinking, Speaking, ToolRunning, Error, Offline), reduced-motion mode.
+- Chat: real Gemini REST reply (no tools, no web search), local history, offline/error/retry states.
+- Memory center: saved fact / inferred preference / temporary context — add, edit, toggle, delete, export.
+- Activity: asli local audit log (chat, memory, settings, deletes).
+- Device Hub: live permission + accessibility + legacy engine status, legacy engine start/stop.
+- Privacy: data export (share sheet), delete chat / memories / activity.
+
+## Abhi kya nahi (agle phases)
+
+Voice tap-to-talk, barge-in, TTS (Phase 2) · FastAPI backend, typed tools, reminders, task planner (Phase 3) · cloud memory (Phase 4) · app launch, share sheet, alarms, calendar, contacts (Phase 5) · "Hey Pally" wake word, device par verify hone ke baad (Phase 6) · hardening (Phase 7).
+
+## Legacy Jarvis engine (optional)
+
+Device Hub me mic + notification permission do → Accessibility settings kholo → Pally ON (Android 13+ me "Allow restricted settings" lag sakta hai) → "Sunna shuru karo". Bolo "Hello Jarvis / Pally". Ye engine default OFF hai aur app ise khud ON nahi karti.
+
+Legacy tools: `open_app`, `read_screen`, `tap_text`, `type_text`, `global_action`, `scroll`, `open_url` (purane code me). Default model `gemini-3.5-flash-lite`.
+
+## Build / test
+
+- GitHub → Actions → **Build debug APK** (push on `main`): `gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace` on JDK 17 + Android SDK 35 (platforms;android-35, build-tools;35.0.0) + Gradle 8.9.
+- Local (agar JDK 17 + Android SDK 35 ho): `gradle testDebugUnitTest assembleDebug`.
+- Unit tests: `app/src/test/java/com/vishal/jarvis/PaletteContrastTest.kt` (palette vs #050812 contrast).
+- APK path: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Security
 
-- Accessibility permission = poori phone control. APK sirf apne GitHub se install karo.
-- API key phone me hi rehti hai (SharedPreferences). Kabhi chat ya screenshot me na dikhao.
-- Challan customers ka data, OTP, passwords, bank details Jarvis me na bolo / na type karwao.
-- Skeleton me paisa bhejne, delete karne ya message send karne wale tools nahi hain.
-- Ye app Play Store par publish nahi hoti (Google ki Accessibility API policy) — sirf apne phone ke liye.
+- Accessibility permission = poori screen access. Default OFF, sirf aapke on karne par. APK sirf apne GitHub se install karo.
+- API key phone par Android Keystore se encrypted; repo me kabhi nahi. Phase 3 me key backend par shift hogi.
+- Challan customers ka data, OTP, passwords, card numbers Pally app me store nahi hote.
+- Koi delete/export confirmation ke bina nahi hota.
+- Ye app Play Store par publish nahi hoti — sirf apne phone ke liye.
 
-## Build
+## Files
 
-GitHub → Actions → **Build debug APK** → Run workflow (ya `main` par push). APK: `app/build/outputs/apk/debug/app-debug.apk`.
-Local: JDK 17 + Android SDK 35 → `gradle assembleDebug`.
+- `app/` — Android app (Kotlin + Compose; namespace `com.vishal.jarvis`, applicationId `com.vishal.pally`)
+- `index.html` — purana web version (Web Speech + Gemini)
+- `docs/pally-master-build-plan.md` — build plan, ADRs, milestone 1 status
+- `docs/jarvis-android-plan-30dec.md` — purani Jarvis voice engine ka research/plan
