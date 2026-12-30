@@ -12,8 +12,8 @@ android {
         applicationId = "com.vishal.pally"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2-shell"
+        versionCode = 3
+        versionName = "0.3-voice"
     }
 
     buildTypes {
