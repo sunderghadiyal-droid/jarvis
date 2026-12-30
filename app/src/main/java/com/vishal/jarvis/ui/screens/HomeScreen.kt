@@ -2,6 +2,7 @@ package com.vishal.jarvis.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,7 @@ import com.vishal.jarvis.data.ActivityLog
 import com.vishal.jarvis.data.isOnline
 import com.vishal.jarvis.ui.components.CommandComposer
 import com.vishal.jarvis.ui.components.GlassPanel
+import com.vishal.jarvis.ui.components.PrimaryButton
 import com.vishal.jarvis.ui.components.timeLabel
 import com.vishal.jarvis.ui.nav.Routes
 import com.vishal.jarvis.ui.orb.PallyOrb
@@ -40,6 +42,8 @@ fun HomeScreen(nav: NavHostController, reduceMotion: Boolean) {
     var hint by remember { mutableStateOf<String?>(null) }
     var draft by rememberSaveable { mutableStateOf("") }
     val events = remember { ActivityLog.tail(ctx, 3) }
+
+    val openVoice: () -> Unit = { nav.navigate(Routes.chat(null, true)) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -76,15 +80,29 @@ fun HomeScreen(nav: NavHostController, reduceMotion: Boolean) {
             PallyOrb(
                 state = if (online) PallyOrbState.Idle else PallyOrbState.Offline,
                 reduceMotion = reduceMotion,
-                modifier = Modifier.size(230.dp)
+                modifier = Modifier.size(230.dp).clickable { openVoice() }
             )
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Text(
-                if (online) "Sab shant hai. Bolo ya likho." else "Internet nahi hai. Chat offline rahegi.",
+                if (online) "Orb par tap karke bolo ya neeche likho." else "Internet nahi hai. Chat offline rahegi.",
                 color = Palette.TextMuted,
                 style = MaterialTheme.typography.bodySmall
             )
+        }
+        if (!hasKey) {
+            Spacer(Modifier.height(10.dp))
+            GlassPanel(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
+                Text("Ek baar setup baaki", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Gemini API key daalo (aistudio.google.com/apikey se free milti hai). Ek baar daalne ke baad Pally bol kar jawab degi.",
+                    color = Palette.TextSecondary,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(Modifier.height(8.dp))
+                PrimaryButton("Gemini key daalo", onClick = { nav.navigate(Routes.SETTINGS_AI) })
+            }
         }
         Spacer(Modifier.height(14.dp))
         CommandComposer(
@@ -97,7 +115,7 @@ fun HomeScreen(nav: NavHostController, reduceMotion: Boolean) {
                     nav.navigate(Routes.chat(text))
                 }
             },
-            onMic = { hint = "Voice (tap-to-talk) Phase 2 me aayega" },
+            onMic = { openVoice() },
             onAttach = { hint = "Attachments Phase 3 me aayenge" }
         )
         if (hint != null) {
@@ -109,7 +127,7 @@ fun HomeScreen(nav: NavHostController, reduceMotion: Boolean) {
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            QuickAction("Ask PALLY") { nav.navigate(Routes.CHAT) }
+            QuickAction("Bol kar poocho") { openVoice() }
             QuickAction("My Day") { nav.navigate(Routes.ACTIVITY) }
             QuickAction("Research") { hint = "Deep research Phase 3 (backend + web search) ke saath aayega" }
             QuickAction("Create Reminder") { hint = "Reminder tool Phase 3 (typed tool registry) me aayega" }
