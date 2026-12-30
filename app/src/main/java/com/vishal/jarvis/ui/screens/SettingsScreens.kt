@@ -2,6 +2,7 @@ package com.vishal.jarvis.ui.screens
 
 import android.content.Intent
 import android.os.Build
+import android.speech.SpeechRecognizer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,8 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.vishal.jarvis.Prefs
 import com.vishal.jarvis.data.ActivityLog
+import com.vishal.jarvis.data.ChatResult
 import com.vishal.jarvis.data.ChatStore
 import com.vishal.jarvis.data.MemoryStore
+import com.vishal.jarvis.data.PallyChatClient
 import com.vishal.jarvis.ui.components.BackHeader
 import com.vishal.jarvis.ui.components.ChipLabel
 import com.vishal.jarvis.ui.components.GhostButton
@@ -29,6 +32,10 @@ import com.vishal.jarvis.ui.components.SettingRow
 import com.vishal.jarvis.ui.components.pallyFieldColors
 import com.vishal.jarvis.ui.nav.Routes
 import com.vishal.jarvis.ui.theme.Palette
+import com.vishal.jarvis.voice.VoiceController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,17 +49,27 @@ fun SettingsScreen(nav: NavHostController) {
             .padding(horizontal = 16.dp)
     ) {
         BackHeader(title = "Settings", onBack = { nav.popBackStack() })
-        SettingRow("Voice", "Tap-to-talk, barge-in, wake word (Phase 2 / 6)") { nav.navigate(Routes.SETTINGS_VOICE) }
-        SettingRow("AI connection", "Gemini key (encrypted on phone), model") { nav.navigate(Routes.SETTINGS_AI) }
+        SettingRow("Voice", "Tap-to-talk, barge-in, awaaz test") { nav.navigate(Routes.SETTINGS_VOICE) }
+        SettingRow("AI connection", "Gemini key (encrypted on phone), model, test") { nav.navigate(Routes.SETTINGS_AI) }
         SettingRow("Appearance", "Reduce motion, orb states preview") { nav.navigate(Routes.SETTINGS_APPEARANCE) }
         SettingRow("Privacy & security", "Export, delete, retention") { nav.navigate(Routes.SETTINGS_PRIVACY) }
-        SettingRow("About & diagnostics", "Version, backend, limits") { nav.navigate(Routes.SETTINGS_ABOUT) }
+        SettingRow("About & diagnostics", "Version, models, limits") { nav.navigate(Routes.SETTINGS_ABOUT) }
         Spacer(Modifier.height(20.dp))
     }
 }
 
 @Composable
 fun VoiceSettingsScreen(nav: NavHostController) {
+    val ctx = LocalContext.current
+    val sttOk = remember { SpeechRecognizer.isRecognitionAvailable(ctx) }
+    val tester = remember { VoiceController(ctx) }
+    var testMsg by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(Unit) {
+        tester.onError = { e -> testMsg = e }
+        onDispose { tester.shutdown() }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -63,11 +80,11 @@ fun VoiceSettingsScreen(nav: NavHostController) {
         GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Tap-to-talk", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                ChipLabel("Phase 2")
+                ChipLabel("Ready", Palette.Success)
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Mic permission Device Hub se do. Phase 2 me streaming STT, TTS playback aur barge-in aayega.",
+                "Chat me orb ya mic par tap karke bolo. Rukte hi Pally samajh kar jawab degi.",
                 color = Palette.TextSecondary,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -75,26 +92,45 @@ fun VoiceSettingsScreen(nav: NavHostController) {
         GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Barge-in", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                ChipLabel("Phase 2")
+                ChipLabel("Ready", Palette.Success)
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Bol kar Pally ki aawaz rokna, phir nayi baat. Abhi voice on hi nahi hai.",
+                "Pally bol rahi ho (orb / mic par tap karo) to aawaz ruk jati hai aur turant sunna shuru ho jata hai.",
                 color = Palette.TextSecondary,
                 style = MaterialTheme.typography.bodySmall
             )
         }
         GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Voice, speed, language", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                ChipLabel("Phase 2")
+                Text("Speech service (mic)", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                ChipLabel(if (sttOk) "Mil gaya" else "Nahi mila", if (sttOk) Palette.Success else Palette.Warning)
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "Default language Hindi / Hinglish. Voice selection Phase 2 me aayega.",
+                if (sttOk) "Google speech recognition (hi-IN) phone par available hai."
+                else "Phone me Google speech service nahi mili. Settings → Apps → Google → Speech recognition on karo, ya Play Store se 'Speech Recognition & Synthesis' install karo. Tab tak likh kar baat karo.",
                 color = Palette.TextSecondary,
                 style = MaterialTheme.typography.bodySmall
             )
+        }
+        GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Text("Awaaz (Text-to-Speech)", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Jawab phone ki Text-to-Speech engine se Hindi (hi-IN) me sunaya jayega; Hindi voice na mile to English fallback chalega. Neeche button se test karo.",
+                color = Palette.TextSecondary,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.height(8.dp))
+            GhostButton("Awaaz test karo", onClick = {
+                testMsg = null
+                tester.speak("Namaste Vishal, main Pally hoon. Aaap kaise ho?")
+            })
+            if (testMsg != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(testMsg ?: "", color = Palette.Error, style = MaterialTheme.typography.bodySmall)
+            }
         }
         GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -298,10 +334,14 @@ fun PrivacySettingsScreen(nav: NavHostController) {
 @Composable
 fun AiSettingsScreen(nav: NavHostController) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
     var model by remember { mutableStateOf(Prefs.model(ctx)) }
     var keyInput by remember { mutableStateOf("") }
     var savedMsg by remember { mutableStateOf<String?>(null) }
     var hasKey by remember { mutableStateOf(Prefs.hasApiKey(ctx)) }
+    var testing by remember { mutableStateOf(false) }
+    var testMsg by remember { mutableStateOf<String?>(null) }
+    var testOk by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -314,7 +354,7 @@ fun AiSettingsScreen(nav: NavHostController) {
             Text("Gemini API key", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                if (hasKey) "Key saved hai, Android Keystore se encrypted." else "Abhi key set nahi hai.",
+                if (hasKey) "Key saved hai, Android Keystore se encrypted." else "Abhi key set nahi hai. Free key: aistudio.google.com/apikey",
                 color = if (hasKey) Palette.Success else Palette.Warning,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -332,7 +372,7 @@ fun AiSettingsScreen(nav: NavHostController) {
             OutlinedTextField(
                 value = model,
                 onValueChange = { model = it },
-                label = { Text("Model") },
+                label = { Text("Model (khaali = default: " + Prefs.DEFAULT_MODEL + ")") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = pallyFieldColors()
@@ -342,15 +382,18 @@ fun AiSettingsScreen(nav: NavHostController) {
                 PrimaryButton("Save", onClick = {
                     if (keyInput.isNotBlank()) Prefs.setApiKey(ctx, keyInput.trim())
                     Prefs.setModel(ctx, model)
+                    model = Prefs.model(ctx)
                     keyInput = ""
                     hasKey = Prefs.hasApiKey(ctx)
                     savedMsg = "Save ho gaya"
+                    testMsg = null
                     ActivityLog.add(ctx, "AI connection save", "Model: " + Prefs.model(ctx), "system")
                 })
                 GhostButton("Key hatao", enabled = hasKey, onClick = {
                     Prefs.setApiKey(ctx, "")
                     hasKey = Prefs.hasApiKey(ctx)
                     savedMsg = "Key hata di"
+                    testMsg = null
                     ActivityLog.add(ctx, "API key hatayi", "", "system")
                 })
             }
@@ -358,12 +401,62 @@ fun AiSettingsScreen(nav: NavHostController) {
                 Spacer(Modifier.height(6.dp))
                 Text(savedMsg ?: "", color = Palette.Success, style = MaterialTheme.typography.bodySmall)
             }
+            Spacer(Modifier.height(8.dp))
+            GhostButton(
+                if (testing) "Test ho raha hai…" else "Connection test karo",
+                enabled = !testing && (hasKey || keyInput.isNotBlank()),
+                onClick = {
+                    val key = if (keyInput.isNotBlank()) keyInput.trim() else Prefs.apiKey(ctx)
+                    val m = model.trim().ifBlank { Prefs.DEFAULT_MODEL }
+                    if (key.isBlank()) {
+                        testOk = false
+                        testMsg = "Pehle API key daalo."
+                        return@GhostButton
+                    }
+                    testing = true
+                    testMsg = null
+                    scope.launch {
+                        val res = withContext(Dispatchers.IO) {
+                            PallyChatClient(ctx).ask(
+                                emptyList(),
+                                "Ek chhote vaakya me Hindi me likho: Pally taiyaar hai.",
+                                keyOverride = key,
+                                modelOverride = m
+                            )
+                        }
+                        testing = false
+                        when (res) {
+                            is ChatResult.Ok -> {
+                                testOk = true
+                                testMsg = "Connected! Model: " + res.model + ". Jawab: " + res.text.take(80)
+                            }
+                            is ChatResult.Err -> {
+                                testOk = false
+                                testMsg = res.message
+                            }
+                        }
+                    }
+                }
+            )
+            if (testMsg != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(testMsg ?: "", color = if (testOk) Palette.Success else Palette.Error, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Text("Models", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Default: " + Prefs.DEFAULT_MODEL + " (free tier ~500 requests/din). Agar wo busy ho ya band ho jaye to app khud " + PallyChatClient.FALLBACK_CHAIN.drop(1).joinToString(", ") + " par try karti hai. Settings me model ka naam likh kar badal bhi sakte ho.",
+                color = Palette.TextSecondary,
+                style = MaterialTheme.typography.bodySmall
+            )
         }
         GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Text("Note", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Phase 1 me key is phone par hi rehti hai (Keystore encrypted; repo me kabhi nahi). Phase 3 me key backend par shift hogi aur app sirf Pally backend se baat karegi. Chat ko phone ke tools ya web search nahi mile hain.",
+                "Phase 1-2 me key is phone par hi rehti hai (Keystore encrypted; repo me kabhi nahi). Phase 3 me key backend par shift hogi aur app sirf Pally backend se baat karegi. Chat ko phone ke tools ya web search nahi mile hain.",
                 color = Palette.TextSecondary,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -387,6 +480,7 @@ fun AboutScreen(nav: NavHostController) {
     val memCount = remember { MemoryStore(ctx).count() }
     val actCount = remember { ActivityLog.load(ctx).size }
     val hasKey = remember { Prefs.hasApiKey(ctx) }
+    val sttOk = remember { SpeechRecognizer.isRecognitionAvailable(ctx) }
 
     Column(
         modifier = Modifier
@@ -403,6 +497,7 @@ fun AboutScreen(nav: NavHostController) {
             AboutRow("Wake word", "Not verified on device, Phase 6")
             AboutRow("Default model", Prefs.DEFAULT_MODEL)
             AboutRow("Chat model", Prefs.model(ctx))
+            AboutRow("Speech service", if (sttOk) "Available" else "Not available")
         }
         GlassPanel(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Text("Diagnostics", color = Palette.TextPrimary, style = MaterialTheme.typography.titleMedium)
