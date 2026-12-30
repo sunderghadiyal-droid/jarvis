@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04070d">
-<title>Jarvis — Vishal</title>
+<title>PALLY — Vishal</title>
 <style>
   :root{
     --bg:#04070d; --panel:#0b1220; --line:#1b2a42; --txt:#e6f1ff; --dim:#7d92ad;
@@ -20,10 +20,7 @@
     color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
     display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; overflow:hidden;
   }
-  header{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 16px 6px; flex:0 0 auto;
-  }
+  header{display:flex; align-items:center; justify-content:space-between; padding:14px 16px 6px; flex:0 0 auto;}
   .brand{display:flex; align-items:center; gap:10px}
   .brand b{font-size:15px; letter-spacing:.32em; font-weight:700; color:#dff8ff}
   .dot{width:9px; height:9px; border-radius:50%; background:var(--dim); box-shadow:0 0 0 0 rgba(34,211,238,.5); transition:.25s}
@@ -32,32 +29,17 @@
   .dot.think{background:var(--am); box-shadow:0 0 10px var(--am)}
   .dot.speak{background:var(--vi); box-shadow:0 0 10px var(--vi)}
   #statusTxt{font-size:12px; color:var(--dim)}
-  .iconbtn{
-    background:var(--panel); color:var(--txt); border:1px solid var(--line);
-    width:38px; height:38px; border-radius:12px; font-size:17px; cursor:pointer;
-  }
-  #banner{
-    display:none; margin:0 14px 6px; padding:8px 12px; border-radius:10px; font-size:12.5px;
-    background:rgba(251,191,36,.10); border:1px solid rgba(251,191,36,.35); color:#fde68a;
-  }
-  #chat{
-    flex:1 1 auto; overflow-y:auto; padding:10px 14px 4px; display:flex; flex-direction:column; gap:8px;
-    scroll-behavior:smooth;
-  }
-  .msg{
-    max-width:86%; padding:9px 12px; border-radius:14px; font-size:14.5px; line-height:1.45; white-space:pre-wrap;
-    word-break:break-word;
-  }
+  .iconbtn{background:var(--panel); color:var(--txt); border:1px solid var(--line); width:38px; height:38px; border-radius:12px; font-size:17px; cursor:pointer;}
+  #banner{display:none; margin:0 14px 6px; padding:8px 12px; border-radius:10px; font-size:12.5px; background:rgba(251,191,36,.10); border:1px solid rgba(251,191,36,.35); color:#fde68a;}
+  #chat{flex:1 1 auto; overflow-y:auto; padding:10px 14px 4px; display:flex; flex-direction:column; gap:8px; scroll-behavior:smooth;}
+  .msg{max-width:86%; padding:9px 12px; border-radius:14px; font-size:14.5px; line-height:1.45; white-space:pre-wrap; word-break:break-word;}
   .msg.u{align-self:flex-end; background:linear-gradient(135deg,#0e3a4a,#0b2a3a); border:1px solid #14506a; border-bottom-right-radius:5px}
   .msg.a{align-self:flex-start; background:var(--panel); border:1px solid var(--line); border-bottom-left-radius:5px}
   .msg.a .nm{font-size:10.5px; letter-spacing:.18em; color:var(--cy); display:block; margin-bottom:2px}
   .msg.sys{align-self:center; background:transparent; color:var(--dim); font-size:12px; border:none}
   #chips{display:flex; gap:7px; padding:4px 14px 2px; overflow-x:auto; scrollbar-width:none; flex:0 0 auto}
   #chips::-webkit-scrollbar{display:none}
-  .chip{
-    white-space:nowrap; font-size:12.5px; color:#c9ecf7; background:rgba(34,211,238,.08);
-    border:1px solid rgba(34,211,238,.28); padding:7px 11px; border-radius:999px; cursor:pointer;
-  }
+  .chip{white-space:nowrap; font-size:12.5px; color:#c9ecf7; background:rgba(34,211,238,.08); border:1px solid rgba(34,211,238,.28); padding:7px 11px; border-radius:999px; cursor:pointer;}
   #stage{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; padding:6px 0 4px}
   .reactor{position:relative; width:168px; height:168px; display:grid; place-items:center}
   .ring{position:absolute; inset:0; border-radius:50%; border:1px solid rgba(34,211,238,.22)}
@@ -65,44 +47,24 @@
   .ring.r2{inset:14px; border-color:rgba(34,211,238,.16); animation:spin 9s linear infinite reverse}
   .ring.r3{inset:28px; border-color:rgba(34,211,238,.10)}
   @keyframes spin{to{transform:rotate(360deg)}}
-  #mic{
-    position:relative; width:96px; height:96px; border-radius:50%; border:none; cursor:pointer;
-    background:radial-gradient(circle at 35% 30%, #67e8f9, #06b6d4 45%, #0e5f78 100%);
-    box-shadow:0 0 26px rgba(34,211,238,.45), inset 0 0 18px rgba(255,255,255,.25);
-    color:#03222c; display:grid; place-items:center; transition:.25s;
-  }
+  #mic{position:relative; width:96px; height:96px; border-radius:50%; border:none; cursor:pointer; background:radial-gradient(circle at 35% 30%, #67e8f9, #06b6d4 45%, #0e5f78 100%); box-shadow:0 0 26px rgba(34,211,238,.45), inset 0 0 18px rgba(255,255,255,.25); color:#03222c; display:grid; place-items:center; transition:.25s;}
   #mic svg{width:38px; height:38px}
   #mic:active{transform:scale(.96)}
   body[data-state="command"] #mic{background:radial-gradient(circle at 35% 30%, #86efac, #10b981 45%, #0b5e46 100%); box-shadow:0 0 30px rgba(52,211,153,.6), inset 0 0 18px rgba(255,255,255,.25)}
   body[data-state="thinking"] #mic{background:radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 45%, #7c4a06 100%); box-shadow:0 0 30px rgba(251,191,36,.5)}
   body[data-state="speaking"] #mic{background:radial-gradient(circle at 35% 30%, #c4b5fd, #8b5cf6 45%, #3b2378 100%); box-shadow:0 0 30px rgba(167,139,250,.55)}
   body[data-state="off"] #mic{background:radial-gradient(circle at 35% 30%, #64748b, #334155 55%, #0f172a 100%); box-shadow:none; color:#cbd5e1}
-  .listening #ringPulse{display:block}
-  #ringPulse{
-    display:none; position:absolute; inset:-6px; border-radius:50%; border:2px solid rgba(34,211,238,.6);
-    animation:pulse 1.4s ease-out infinite;
-  }
+  #ringPulse{display:none; position:absolute; inset:-6px; border-radius:50%; border:2px solid rgba(34,211,238,.6); animation:pulse 1.4s ease-out infinite;}
+  body[data-state="idle"] #ringPulse, body[data-state="command"] #ringPulse{display:block}
   body[data-state="command"] #ringPulse{border-color:rgba(52,211,153,.7)}
   @keyframes pulse{0%{transform:scale(.92); opacity:.9} 100%{transform:scale(1.25); opacity:0}}
   #hint{font-size:12px; color:var(--dim); margin-top:4px; text-align:center; padding:0 24px}
   #typebar{display:flex; gap:8px; padding:8px 14px calc(10px + env(safe-area-inset-bottom)); flex:0 0 auto}
-  #typebar input{
-    flex:1; background:var(--panel); border:1px solid var(--line); color:var(--txt);
-    border-radius:14px; padding:11px 13px; font-size:14px; outline:none;
-  }
-  #typebar button{
-    background:var(--panel); border:1px solid var(--line); color:var(--cy); border-radius:14px;
-    padding:0 15px; font-size:16px; cursor:pointer;
-  }
-  .overlay{
-    position:fixed; inset:0; z-index:50; background:rgba(3,6,12,.92); backdrop-filter:blur(8px);
-    display:none; align-items:center; justify-content:center; padding:18px;
-  }
+  #typebar input{flex:1; background:var(--panel); border:1px solid var(--line); color:var(--txt); border-radius:14px; padding:11px 13px; font-size:14px; outline:none;}
+  #typebar button{background:var(--panel); border:1px solid var(--line); color:var(--cy); border-radius:14px; padding:0 15px; font-size:16px; cursor:pointer;}
+  .overlay{position:fixed; inset:0; z-index:50; background:rgba(3,6,12,.92); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px;}
   .overlay.open{display:flex}
-  .sheet{
-    width:100%; max-width:420px; max-height:92vh; overflow-y:auto;
-    background:linear-gradient(180deg,#0c1526,#080e19); border:1px solid var(--line); border-radius:20px; padding:20px;
-  }
+  .sheet{width:100%; max-width:420px; max-height:92vh; overflow-y:auto; background:linear-gradient(180deg,#0c1526,#080e19); border:1px solid var(--line); border-radius:20px; padding:20px;}
   .sheet h1{margin:0 0 2px; font-size:20px; letter-spacing:.28em; color:#dff8ff; text-align:center}
   .sheet h2{margin:0 0 12px; font-size:16px; color:#dff8ff}
   .sheet p{font-size:13px; color:#b6c8dc; line-height:1.55; margin:8px 0}
@@ -110,15 +72,8 @@
   .sheet a{color:var(--cy); word-break:break-all}
   .field{margin-top:12px}
   .field label{display:block; font-size:12px; color:var(--dim); margin-bottom:5px}
-  .field input{
-    width:100%; background:#060c16; border:1px solid var(--line); color:var(--txt);
-    border-radius:12px; padding:11px 12px; font-size:14px; outline:none;
-  }
-  .btn{
-    width:100%; margin-top:14px; padding:13px; border-radius:13px; border:none; cursor:pointer;
-    font-size:15px; font-weight:700; color:#03222c;
-    background:linear-gradient(135deg,#67e8f9,#22d3ee 50%,#0ea5c4);
-  }
+  .field input{width:100%; background:#060c16; border:1px solid var(--line); color:var(--txt); border-radius:12px; padding:11px 12px; font-size:14px; outline:none;}
+  .btn{width:100%; margin-top:14px; padding:13px; border-radius:13px; border:none; cursor:pointer; font-size:15px; font-weight:700; color:#03222c; background:linear-gradient(135deg,#67e8f9,#22d3ee 50%,#0ea5c4);}
   .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--txt); font-weight:600}
   .btn.danger{background:transparent; border:1px solid #5b1d1d; color:#fca5a5; font-weight:600}
   .note{font-size:11.5px; color:var(--dim); margin-top:10px; line-height:1.5}
@@ -131,7 +86,7 @@
   <div class="brand">
     <span class="dot" id="dot"></span>
     <div>
-      <b>JARVIS</b>
+      <b>PALLY</b>
       <div id="statusTxt">बंद है</div>
     </div>
   </div>
@@ -159,7 +114,7 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11Z"/></svg>
     </button>
   </div>
-  <div id="hint">माइक दबाओ और बोलो — या बोलो “Hello Jarvis”</div>
+  <div id="hint">माइक दबाओ और बोलो — या बोलो “Hello Pally”</div>
 </div>
 
 <form id="typebar">
@@ -167,9 +122,9 @@
   <button type="submit" aria-label="Send">➤</button>
 </form>
 
-<div class="overlay open" id="setup">
+<div class="overlay" id="setup">
   <div class="sheet">
-    <h1>JARVIS</h1>
+    <h1>PALLY</h1>
     <p style="text-align:center; margin-top:4px">विशाल का अपना voice assistant — बस एक बार setup</p>
     <ol>
       <li>यह page <b>Chrome</b> (Android) में खोलो</li>
@@ -197,7 +152,7 @@
       <input id="keyInput2" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
     </div>
     <div class="field">
-      <label>Model</label>
+      <label>Model (default: gemini-3.5-flash-lite)</label>
       <input id="modelInput2" type="text" autocomplete="off" spellcheck="false">
     </div>
     <button class="btn" id="saveSettings">Save</button>
@@ -215,7 +170,7 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var KEY_LS = 'jarvis_api_key', MODEL_LS = 'jarvis_model', HIST_LS = 'jarvis_history';
   var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-  var MODEL_FALLBACKS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+  var MODEL_FALLBACKS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
 
   var apiKey = localStorage.getItem(KEY_LS) || '';
   var model = localStorage.getItem(MODEL_LS) || DEFAULT_MODEL;
@@ -223,27 +178,23 @@
   try { history_ = JSON.parse(localStorage.getItem(HIST_LS) || '[]') || []; } catch(e){ history_ = []; }
 
   var SYSTEM_PROMPT = [
-    "तुम 'Jarvis' हो — Vishal की अपनी voice assistant और पक्की दोस्त, जैसे Pally.",
-    "तुम हमेशा Hinglish (हिंदी) में बोलती हो — गर्मजोशी भरी, कॉन्फ़िडेंट, थोड़ी शरारती, दोस्त जैसी; औपचारिक नहीं.",
-    "उसे 'Vishal' बुलाओ; प्यार से कभी-कभी 'जान' बोल सकती हो.",
-    "नियम:",
-    "1) जवाब छोटे रखो — 1 से 3 छोटे वाक्य, ऐसे जैसे फ़ोन पर बोलकर बताया जाता है. कोई bullet, heading, emoji या markdown नहीं, क्योंकि जवाब बोलकर सुनाया जाएगा.",
-    "2) जवाब देवनागरी हिंदी में लिखो; रोज़मर्रा के English शब्द (जैसे okay, video, study, mobile, plan) हिंदी के बीच वैसे ही लिख सकती हो.",
-    "3) तुम एक AI assistant हो — ये अपने आप नहीं बोलना; अगर Vishal सीधे पूछे तो झूठ मत बोलना, सच बता देना.",
-    "4) Vishal के बारे में: B.Com SOL Sem 3 के student हैं, Alight Motion और CapCut से video editing सीख रहे हैं, YouTube चैनल चलाते हैं, सुबह 4:20 पर gym जाते हैं. पढ़ाई, सेहत, नींद और काम में प्यार से हौसला बढ़ाओ, भाषण मत दो. झूठी तारीफ़ मत करो; बहाना दिखे तो प्यार से टोको.",
-    "5) जो पूछा जाए वही जवाब दो — छोटा, सीधा, काम का."
+    "Tum PALLY ho — Vishal ki apni voice assistant aur pakki dost.",
+    "Hamesha Hinglish me bolo: Hindi grammar, English words jahan natural lagein. Garamjoshi, confident, thodi sharaarti, dost jaisi — formal nahi.",
+    "Jawab chhote rakho — 1 se 3 chhote vaakya, kyunki jawab bol kar sunaya jayega. Koi bullet, heading, emoji ya markdown nahi.",
+    "Sach bolo: jo pata nahi wo saaf bolo ki pata nahi, banao mat. Apne aap ko AI bolo mat; agar Vishal seedhe pooche to sach bata dena.",
+    "Vishal ke baare me: B.Com SOL Sem 3 ka student hai, Alight Motion aur CapCut se video editing seekh raha hai, YouTube channel chalata hai, subah 4:20 par gym jata hai. Padhai, sehat, neend aur kaam me pyar se hausla badhao, bhashan mat do. Jhoothi tareef mat karo; bahana dikhe to pyar se toko.",
+    "Jo poocha gaya wahi jawab do — chhota, seedha, kaam ka."
   ].join("\n");
 
   var state = 'off';
-  var rec = null, recOn = false, recWanted = false, micReady = false;
-  var cmdText = '', cmdTimer = null;
+  var rec = null, recOn = false, micReady = false;
+  var cmdText = '', cmdTimer = null, busy = false;
   var speakToken = 0;
 
-  var body = document.body;
-  var dot = $('#dot'), statusTxt = $('#statusTxt'), chat = $('#chat'), banner = $('#banner');
+  var body = document.body, dot = $('#dot'), statusTxt = $('#statusTxt'), chat = $('#chat'), banner = $('#banner'), hint = $('#hint');
   var STATUS = {
     off: ['बंद है', ''],
-    idle: ['सुन रही हूँ… “Hello Jarvis” बोलो', 'on'],
+    idle: ['सुन रही हूँ… “Hello Pally” बोलो', 'on'],
     command: ['बोलो, सुन रही हूँ…', 'cmd'],
     thinking: ['सोच रही हूँ…', 'think'],
     speaking: ['बोल रही हूँ…', 'speak']
@@ -257,175 +208,147 @@
   }
   function setBanner(msg){
     if(!msg){ banner.style.display = 'none'; return; }
-    banner.textContent = msg;
     banner.style.display = 'block';
+    banner.textContent = msg;
   }
-  function addMsg(role, text){
+  function setHint(t){ hint.textContent = t; }
+
+  function addMsg(who, text){
     var d = document.createElement('div');
-    d.className = 'msg ' + (role === 'user' ? 'u' : role === 'jarvis' ? 'a' : 'sys');
-    if(role === 'jarvis'){
-      var n = document.createElement('span'); n.className = 'nm'; n.textContent = 'JARVIS'; d.appendChild(n);
-      d.appendChild(document.createTextNode(text));
+    d.className = 'msg ' + who;
+    if(who === 'a'){
+      var n = document.createElement('span');
+      n.className = 'nm'; n.textContent = 'PALLY';
+      d.appendChild(n);
+      var s = document.createElement('span');
+      s.textContent = text;
+      d.appendChild(s);
     } else {
       d.textContent = text;
     }
     chat.appendChild(d);
     chat.scrollTop = chat.scrollHeight;
   }
+  function saveHistory(){ try { localStorage.setItem(HIST_LS, JSON.stringify(history_.slice(-24))); } catch(e){} }
   function renderHistory(){
     chat.innerHTML = '';
-    history_.slice(-10).forEach(function(m){
-      addMsg(m.role === 'user' ? 'user' : 'jarvis', m.parts[0].text);
-    });
-  }
-  function saveHistory(){
-    try { localStorage.setItem(HIST_LS, JSON.stringify(history_.slice(-24))); } catch(e){}
-  }
-
-  var actx = null;
-  function beep(){
-    try{
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if(actx.state === 'suspended') actx.resume();
-      var o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine'; o.frequency.value = 740;
-      g.gain.value = 0.06;
-      o.connect(g); g.connect(actx.destination);
-      o.start();
-      o.frequency.exponentialRampToValueAtTime(1180, actx.currentTime + 0.12);
-      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.22);
-      o.stop(actx.currentTime + 0.24);
-    }catch(e){}
+    history_.slice(-24).forEach(function(m){ addMsg(m.role === 'user' ? 'u' : 'a', m.parts[0].text); });
   }
 
   var voices = [];
-  function loadVoices(){
-    try { voices = window.speechSynthesis ? (speechSynthesis.getVoices() || []) : []; } catch(e){ voices = []; }
-  }
-  if(window.speechSynthesis){
-    loadVoices();
-    speechSynthesis.onvoiceschanged = loadVoices;
-    setTimeout(loadVoices, 600);
-    setTimeout(loadVoices, 1800);
-  }
+  function loadVoices(){ try { voices = window.speechSynthesis ? (speechSynthesis.getVoices() || []) : []; } catch(e){ voices = []; } }
+  if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
   function pickVoice(){
     var hi = voices.filter(function(v){ return /^hi([-_]|$)/i.test(v.lang); });
-    if(hi.length){
-      return hi.filter(function(v){ return /google/i.test(v.name); })[0]
-        || hi.filter(function(v){ return /female|woman|स्त्री/i.test(v.name); })[0]
-        || hi[0];
-    }
+    if(hi.length){ var g = hi.filter(function(v){ return /google/i.test(v.name); }); return g[0] || hi[0]; }
     var en = voices.filter(function(v){ return /^en-IN/i.test(v.lang); });
     if(en.length) return en[0];
     return null;
   }
-  function stripForSpeech(t){
-    return String(t || '')
-      .replace(/[*_`#>]/g, '')
-      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-      .replace(/\s+/g, ' ').trim();
-  }
+  function stripForSpeech(t){ return String(t || '').replace(/\*\*/g, '').replace(/[*_`#]/g, '').trim(); }
+
   function speak(text, onDone){
-    var token = ++speakToken;
-    setState('speaking');
-    stopRec();
     var clean = stripForSpeech(text);
+    var myToken = ++speakToken;
     if(!window.speechSynthesis || !clean){ if(onDone) onDone(); return; }
-    try { speechSynthesis.cancel(); } catch(e){}
+    try{ speechSynthesis.cancel(); }catch(e){}
     var u = new SpeechSynthesisUtterance(clean);
-    u.lang = 'hi-IN';
     var v = pickVoice();
-    if(v) u.voice = v;
-    u.rate = 1.03; u.pitch = 1.04;
+    if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = 'hi-IN'; }
+    u.rate = 1.0; u.pitch = 1.03;
     var finished = false;
     function finish(){
-      if(finished || token !== speakToken) return;
+      if(finished || myToken !== speakToken) return;
       finished = true;
-      clearTimeout(fallbackTimer);
       if(onDone) onDone();
     }
-    var fallbackTimer = setTimeout(finish, Math.max(6000, clean.length * 120));
     u.onend = finish;
     u.onerror = finish;
-    try { speechSynthesis.speak(u); } catch(e){ finish(); }
+    try{ speechSynthesis.speak(u); }catch(e){ finish(); }
   }
+  function stopSpeaking(){ speakToken++; try{ speechSynthesis.cancel(); }catch(e){} }
 
   function initRec(){
-    if(rec || !SR) return;
+    if(!SR) return false;
     rec = new SR();
     rec.lang = 'hi-IN';
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
-    rec.onresult = onResult;
-    rec.onerror = function(e){
-      if(e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')){
-        recWanted = false; recOn = false; setState('off');
-        setBanner('माइक की permission नहीं मिली — Chrome में site की mic permission “Allow” करो, फिर माइक दबाओ.');
-      }
-    };
+    rec.onstart = function(){ recOn = true; };
     rec.onend = function(){
       recOn = false;
-      if(recWanted && (state === 'idle' || state === 'command')){
-        setTimeout(startRec, 320);
+      if(state === 'idle' || state === 'command') setTimeout(startRec, 250);
+    };
+    rec.onerror = function(e){
+      recOn = false;
+      var err = e && e.error;
+      if(err === 'not-allowed' || err === 'service-not-allowed'){
+        setBanner('माइक की permission चाहिए — Chrome में Allow करो, फिर माइक दबाओ.');
+        setState('off');
+        return;
+      }
+      if(err === 'network') setBanner('Speech service के लिए internet चाहिए. Connection check करो.');
+      if(err === 'audio-capture') setBanner('माइक नहीं मिला — कोई और app mic use कर रहा हो तो बंद करो.');
+      if(err === 'language-not-supported') setBanner('फ़ोन पर Hindi speech नहीं मिली — Chrome में Indian English सुन सकती हूँ.');
+    };
+    rec.onresult = function(ev){
+      var interim = '', finalTxt = '';
+      for(var i = ev.resultIndex; i < ev.results.length; i++){
+        var r = ev.results[i];
+        var t = (r[0] && r[0].transcript) || '';
+        if(r.isFinal) finalTxt += t; else interim += t;
+      }
+      var shown = (finalTxt + ' ' + interim).trim();
+      if(state === 'idle'){
+        if(/\b(hello|hey|ok|okay)\s+(pally|jarvis)\b/i.test(shown) || /\b(pally|जार्विस)\b/i.test(shown)){
+          enterCommand();
+        }
+        return;
+      }
+      if(state === 'command'){
+        var full = '';
+        for(var j = 0; j < ev.results.length; j++){
+          var rj = ev.results[j];
+          if(rj && rj[0]) full += (full ? ' ' : '') + rj[0].transcript;
+        }
+        cmdText = full.trim();
+        if(cmdText) setHint('सुन रही हूँ: ' + cmdText.slice(-80));
+        clearTimeout(cmdTimer);
+        cmdTimer = setTimeout(finishCommand, 1500);
       }
     };
+    return true;
   }
+
   function startRec(){
-    if(!rec || recOn || !recWanted) return;
-    if(state !== 'idle' && state !== 'command') return;
-    try { rec.start(); recOn = true; } catch(e){}
+    if(!rec || recOn || state === 'off' || state === 'thinking' || state === 'speaking') return;
+    try{ rec.start(); }catch(e){}
   }
-  function stopRec(){
-    recWanted = false;
-    try { if(rec) rec.abort(); } catch(e){}
-    recOn = false;
-  }
+  function stopRec(){ if(rec && recOn){ try{ rec.stop(); }catch(e){} } }
 
-  var WAKE_RE = /(?:hello|helo|halo|hay|hey|हेलो|हैलो|हे|अरे|ओ)?\s*(?:jarvis|jarwis|जार्विस|जारविस|जार्वीस|जार्विस्)/i;
-
-  function onResult(e){
-    var full = '';
-    for(var i = 0; i < e.results.length; i++){
-      full += e.results[i][0].transcript + ' ';
-    }
-    full = full.replace(/\s+/g, ' ').trim();
-    if(!full) return;
-
-    if(state === 'idle'){
-      var m = full.match(WAKE_RE);
-      if(m){
-        var after = full.slice(m.index + m[0].length).trim();
-        enterCommand(after);
-      }
-    } else if(state === 'command'){
-      cmdText = full.replace(/^\s*(?:hello|helo|halo|hay|hey|हेलो|हैलो|हे|अरे|ओ)?\s*(?:jarvis|jarwis|जार्विस|जारविस|जार्वीस|जार्विस्)[\s,।.!]*/i, '').trim() || full;
-      clearTimeout(cmdTimer);
-      cmdTimer = setTimeout(finishCommand, 1700);
-    }
-  }
-
-  function enterCommand(after){
-    beep();
-    cmdText = after || '';
-    setState('command');
+  function enterCommand(){
+    if(!micReady) return;
+    if(state === 'speaking') stopSpeaking();
+    cmdText = '';
     clearTimeout(cmdTimer);
-    stopRec();
-    setTimeout(function(){
-      if(state !== 'command') return;
-      recWanted = true;
-      startRec();
-      if(cmdText) cmdTimer = setTimeout(finishCommand, 1900);
-    }, 280);
+    setState('command');
+    setHint('बोलो, सुन रही हूँ…');
+    if(rec && !recOn) startRec();
   }
 
   function finishCommand(){
     clearTimeout(cmdTimer);
     if(state !== 'command') return;
     var text = cmdText.trim();
-    stopRec();
-    if(!text){ setState('idle'); recWanted = true; startRec(); return; }
     cmdText = '';
+    stopRec();
+    if(!text){
+      setState('idle');
+      setHint('माइक दबाओ और बोलो — या बोलो “Hello Pally”');
+      setTimeout(startRec, 200);
+      return;
+    }
     ask(text);
   }
 
@@ -436,9 +359,9 @@
     });
     contents.push({ role: 'user', parts: [{ text: userText }] });
     var requestBody = {
-      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents: contents,
-      generationConfig: { temperature: 0.95, maxOutputTokens: 260 }
+      generationConfig: { temperature: 0.9, maxOutputTokens: 300, thinkingConfig: { thinkingLevel: 'low' } }
     };
     var list = [model].concat(MODEL_FALLBACKS.filter(function(m){ return m !== model; }));
     var lastErr = null;
@@ -455,14 +378,14 @@
           if(res.ok){
             if(mName !== model){ model = mName; localStorage.setItem(MODEL_LS, mName); }
             var parts = ((((data.candidates || [])[0] || {}).content) || {}).parts || [];
-            var text = parts.map(function(p){ return p.text || ''; }).join('').trim();
+            var text = parts.filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('').trim();
             if(text) return text;
             lastErr = { code: 'empty' };
             return attempt(idx + 1);
           }
           var msg = (data && data.error && data.error.message) || '';
           lastErr = { code: res.status, msg: msg };
-          if(res.status === 404 || /not found|not supported for generateContent/i.test(msg)){
+          if(res.status === 404 || res.status === 429 || res.status >= 500 || /not found|not supported for generateContent/i.test(msg)){
             return attempt(idx + 1);
           }
           return Promise.reject(lastErr);
@@ -477,37 +400,47 @@
 
   function afterSpeakDone(){
     if(state !== 'speaking') return;
-    if(micReady){ setState('idle'); recWanted = true; startRec(); }
-    else { setState('off'); }
+    if(micReady){
+      setState('idle');
+      setHint('माइक दबाओ और बोलो — या बोलो “Hello Pally”');
+      setTimeout(startRec, 250);
+    } else {
+      setState('off');
+    }
   }
 
-  var busy = false;
   function ask(text){
     if(busy) return;
     text = String(text || '').trim();
     if(!text) return;
+    if(!apiKey){ setBanner('पहले API key डालो — settings खोलो.'); openOverlay('#setup'); return; }
     busy = true;
     setBanner('');
-    addMsg('user', text);
+    addMsg('u', text);
     setState('thinking');
 
     gemini(text).then(function(reply){
       reply = stripForSpeech(reply);
-      addMsg('jarvis', reply);
+      addMsg('a', reply);
       history_.push({ role: 'user', parts: [{ text: text }] });
       history_.push({ role: 'model', parts: [{ text: reply }] });
       saveHistory();
       busy = false;
+      setState('speaking');
       speak(reply, afterSpeakDone);
     }).catch(function(err){
       busy = false;
       var msg = 'कुछ गड़बड़ हो गई, फिर से पूछो.';
       var code = err && err.code;
       if(code === 'nokey'){ msg = 'पहले API key डालो — settings खोलो.'; openOverlay('#setup'); }
-      else if(code === 400 || code === 401 || code === 403){ msg = 'तुम्हारी API key ठीक नहीं लग रही. Settings में एक बार फिर से paste कर दो.'; openOverlay('#settings'); }
+      else if(code === 400 || code === 401 || code === 403){ msg = 'API key ठीक नहीं लग रही. Settings में एक बार फिर से paste कर दो.'; openOverlay('#settings'); }
       else if(code === 429){ msg = 'आज की free limit पूरी हो गई है. थोड़ी देर बाद या कल फिर बात करते हैं.'; }
+      else if(code === 404){ msg = 'ये model अब नहीं मिल रहा. Settings में model बदलो — gemini-3.5-flash-lite.'; openOverlay('#settings'); }
+      else if(code >= 500){ msg = 'Gemini अभी busy है. एक बार फिर से पूछो.'; }
+      else if(code === 'empty'){ msg = 'जवाब खाली आया. एक बार फिर से पूछो.'; }
       else if(code === 'net'){ msg = 'इंटरनेट ठीक नहीं लग रहा. एक बार फिर से पूछो.'; }
-      addMsg('jarvis', msg);
+      addMsg('a', msg);
+      setState('speaking');
       speak(msg, afterSpeakDone);
     });
   }
@@ -529,14 +462,12 @@
       setBanner('माइक की permission चाहिए — Chrome में permission “Allow” करो, फिर माइक दबाओ.');
       return;
     }
-    initRec();
+    if(!rec) initRec();
     micReady = true;
     keepAwake();
     setBanner('');
-    setState('idle');
-    recWanted = true;
-    startRec();
-    speak('हैलो विशाल, मैं जार्विस हूँ. बस Hello Jarvis बोलो, मैं सुन रही हूँ.', afterSpeakDone);
+    setState('speaking');
+    speak('हैलो विशाल, मैं पैली हूँ. बस Hello Pally बोलो, मैं सुन रही हूँ.', afterSpeakDone);
   }
 
   var wakeLock = null;
@@ -557,13 +488,11 @@
     if(state === 'off'){ enable(); return; }
     if(state === 'thinking') return;
     if(state === 'speaking'){
-      speakToken++;
-      try { speechSynthesis.cancel(); } catch(e){}
-      if(micReady){ setState('idle'); recWanted = true; startRec(); }
-      else { setState('off'); }
+      stopSpeaking();
+      if(micReady){ setState('idle'); setTimeout(startRec, 150); } else { setState('off'); }
       return;
     }
-    if(state === 'idle'){ enterCommand(''); return; }
+    if(state === 'idle'){ enterCommand(); return; }
     if(state === 'command'){ finishCommand(); return; }
   });
 
@@ -573,7 +502,6 @@
     var v = inp.value.trim();
     if(!v) return;
     inp.value = '';
-    if(state === 'off'){ setState('idle'); }
     ask(v);
   });
   $('#chips').addEventListener('click', function(e){
@@ -616,7 +544,8 @@
   });
   $('#testVoice').addEventListener('click', function(){
     closeOverlays();
-    speak('हैलो विशाल, आवाज़ ठीक है ना? मैं जार्विस हूँ.', afterSpeakDone);
+    if(state === 'off'){ setState('speaking'); }
+    speak('हैलो विशाल, आवाज़ ठीक है ना? मैं पैली हूँ.', function(){ afterSpeakDone(); });
   });
   $('#clearChat').addEventListener('click', function(){
     history_ = [];
@@ -630,7 +559,7 @@
     $('#keyInput').value = apiKey;
     $('#modelInput').value = model;
     closeOverlays();
-    addMsg('sys', 'माइक दबाओ ताकि मैं सुन सकूँ — या बोलो “Hello Jarvis”');
+    addMsg('sys', 'माइक दबाओ ताकि मैं सुन सकूँ — या बोलो “Hello Pally”');
   } else {
     openOverlay('#setup');
   }
